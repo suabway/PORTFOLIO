@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Flatline Inspo</title>
+  <meta name="description" content="Saved Instagram posts and reels, searchable by idea. Works offline.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#121212">
+  <meta name="color-scheme" content="dark">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Inspo">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <h1 class="title" id="view-title">Library</h1>
+    <span class="offline-pill" id="offline-pill" hidden>Offline</span>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- LIBRARY -->
+    <section class="view" id="view-library" aria-labelledby="view-title">
+      <form class="search" role="search" id="search-form">
+        <label class="sr-only" for="q">Search your inspiration</label>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
+               placeholder="Try trending, quotes, color grading, poses">
+        <button type="button" class="clear" id="q-clear" aria-label="Clear search" hidden>&times;</button>
+      </form>
+      <div class="chips" id="chips" role="toolbar" aria-label="Filter by idea"></div>
+      <div class="filters">
+        <div class="seg" role="radiogroup" aria-label="Type">
+          <button role="radio" aria-checked="true" data-kind="all">All</button>
+          <button role="radio" aria-checked="false" data-kind="reel">Reels</button>
+          <button role="radio" aria-checked="false" data-kind="post">Posts</button>
+        </div>
+        <p class="count" id="count" aria-live="polite"></p>
+      </div>
+      <ul class="grid" id="grid"></ul>
+      <div class="empty" id="empty" hidden>
+        <p class="empty-title">Nothing here yet</p>
+        <p>Import the posts and reels you sent to flatlineaccount, or paste a link.</p>
+        <button class="btn primary" data-go="add">Add inspiration</button>
+      </div>
+    </section>
+
+    <!-- TRENDS -->
+    <section class="view" id="view-trends" hidden>
+      <p class="lede">What keeps showing up in what you save. Based on the last 30 days of saves, plus anything tagged trending.</p>
+      <h2 class="h2">Tagged trending</h2>
+      <ul class="grid" id="trend-grid"></ul>
+      <p class="muted" id="trend-empty" hidden>Nothing tagged trending yet.</p>
+      <h2 class="h2">Ideas you keep saving</h2>
+      <ol class="rank" id="rank-tags"></ol>
+      <h2 class="h2">Hashtags on the rise</h2>
+      <ol class="rank" id="rank-hashtags"></ol>
+      <h2 class="h2">Creators you send most</h2>
+      <ol class="rank" id="rank-authors"></ol>
+    </section>
+
+    <!-- ADD -->
+    <section class="view" id="view-add" hidden>
+      <div class="card">
+        <h2 class="h2">Paste links</h2>
+        <p class="muted">Paste one or many Instagram post or reel links. Captions are optional but make search smarter.</p>
+        <form id="paste-form">
+          <label class="label" for="paste">Links</label>
+          <textarea id="paste" rows="3" placeholder="https://www.instagram.com/reel/..."></textarea>
+          <label class="label" for="paste-note">Note or caption (optional)</label>
+          <input id="paste-note" type="text" placeholder="e.g. teal and orange night grade">
+          <button class="btn primary" type="submit">Save</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="h2">Import from Instagram</h2>
+        <p class="muted">Bring in every post and reel you sent to flatlineaccount at once.</p>
+        <ol class="steps">
+          <li>On Instagram, go to <b>Accounts Center</b> &rsaquo; <b>Your information and permissions</b> &rsaquo; <b>Download your information</b>.</li>
+          <li>Pick the account, choose <b>Some of your information</b> and tick only <b>Messages</b>.</li>
+          <li>Set format to <b>JSON</b>, media quality <b>Low</b>, date range as far back as you like.</li>
+          <li>When Instagram emails you, download the ZIP and pick it below. Everything stays on your phone.</li>
+        </ol>
+        <label class="btn" for="import-file">Choose ZIP or JSON files</label>
+        <input class="sr-only" id="import-file" type="file" accept=".zip,.json,application/zip,application/json" multiple>
+        <div id="import-result" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- BACKUP -->
+    <section class="view" id="view-settings" hidden>
+      <div class="card">
+        <h2 class="h2">Install on your phone</h2>
+        <p class="muted"><b>iPhone:</b> open this page in Safari, tap Share, then <b>Add to Home Screen</b>. <b>Android:</b> tap the menu, then <b>Install app</b>. Once installed it opens offline, and on Android it shows up in the share sheet so you can send reels straight here.</p>
+      </div>
+      <div class="card">
+        <h2 class="h2">Backup and sync</h2>
+        <p class="muted">Your library lives only on this device. Export a backup to move it to another device or to use it in your film projects.</p>
+        <div class="row">
+          <button class="btn" id="export-btn">Export backup</button>
+          <label class="btn" for="restore-file">Restore backup</label>
+          <input class="sr-only" id="restore-file" type="file" accept=".json,application/json">
+        </div>
+        <p class="muted small" id="storage-info"></p>
+      </div>
+      <div class="card">
+        <h2 class="h2">Your ideas</h2>
+        <p class="muted">These are the tags the library sorts things into. Add your own, like a film title, to build a board for it.</p>
+        <form id="tag-form" class="row">
+          <label class="sr-only" for="new-tag">New tag</label>
+          <input id="new-tag" type="text" placeholder="New tag, e.g. film: night drive">
+          <button class="btn" type="submit">Add</button>
+        </form>
+        <ul class="taglist" id="taglist"></ul>
+        <button class="btn" id="retag-btn">Re-sort everything automatically</button>
+      </div>
+      <div class="card danger">
+        <button class="btn ghost" id="wipe-btn">Delete everything on this device</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar" aria-label="Main">
+    <button data-go="library" aria-current="page">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
+      <span>Library</span>
+    </button>
+    <button data-go="trends">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>
+      <span>Trends</span>
+    </button>
+    <button data-go="add">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Add</span>
+    </button>
+    <button data-go="settings">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span>More</span>
+    </button>
+  </nav>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="sheet-inner">
+      <div class="grabber" aria-hidden="true"></div>
+      <div class="sheet-head">
+        <h2 class="h2" id="sheet-title">Saved</h2>
+        <button class="icon-btn" id="sheet-close" aria-label="Close">&times;</button>
+      </div>
+      <div class="media" id="sheet-media"></div>
+      <div class="row">
+        <a class="btn primary" id="sheet-open" target="_blank" rel="noopener">Open in Instagram</a>
+        <button class="btn" id="sheet-preview">Load preview</button>
+      </div>
+      <label class="btn ghost" for="thumb-file">Attach screenshot (shows offline)</label>
+      <input class="sr-only" id="thumb-file" type="file" accept="image/*">
+      <p class="caption" id="sheet-caption"></p>
+      <h3 class="label">Tags</h3>
+      <div class="chips wrap" id="sheet-tags"></div>
+      <label class="label" for="sheet-notes">Your notes</label>
+      <textarea id="sheet-notes" rows="3" placeholder="Why you saved it, how you'd use it"></textarea>
+      <button class="btn ghost danger-text" id="sheet-delete">Remove from library</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="tags.js"></script>
+  <script src="zip.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
